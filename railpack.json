@@ -1,9 +1,6 @@
 {
   "$schema": "https://schema.railpack.com",
-  "packages": {
-    "php": "8.2"
-  },
   "deploy": {
-    "aptPackages": ["libicu-dev"]
+    "startCommand": "php -S 0.0.0.0:${PORT:-8080} -t public"
   }
 }
