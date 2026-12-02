@@ -7,9 +7,9 @@ Proyek Akhir Mata Kuliah **Manajemen Database Client Server (PLMKB502)** — Pro
 
 ## Anggota Kelompok 3
 1. **Rhaka Syahdy Athaya** — Arsitektur Web API (CodeIgniter 4), Autentikasi Bearer Token & Integrasi Antar-API
-2. **[Nama Anggota 2]** — Perancangan Database MySQL, Normalisasi, View, Trigger & Stored Procedure
-3. **[Nama Anggota 3]** — Antarmuka Web Portal (Aplikasi 1) & Sinkronisasi Real-Time
-4. **[Nama Anggota 4]** — Aplikasi Client 2, Pengujian API (Postman) & Dokumentasi Teknis
+2. **Faiz Danendra** — Perancangan Database MySQL, Normalisasi, View, Trigger & Stored Procedure
+3. **Yodha Rafif Raissa** — Antarmuka Web Portal (Aplikasi 1) & Sinkronisasi Real-Time
+4. **Hafidh Yazid & Kornelius Abinael** — Aplikasi Client 2, Pengujian API (Postman) & Dokumentasi Teknis
 
 ## Daftar Endpoint REST API
 | Method | Endpoint | Autentikasi | Keterangan |
