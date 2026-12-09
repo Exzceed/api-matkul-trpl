@@ -28,6 +28,6 @@ $routes->group('api', function ($routes) {
     $routes->delete('matkul/(:segment)', '\App\Controllers\Api\MataKuliah::delete/$1');
 });
 
-// Halaman Web Portal TRPL
+$routes->get('/', '\App\Controllers\MatkulClient::index');
 $routes->get('matkul-web', '\App\Controllers\MatkulClient::index');
 $routes->post('matkul-web/simpan', '\App\Controllers\MatkulClient::simpan');
