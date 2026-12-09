@@ -17,9 +17,9 @@ COPY . .
 # Install dependensi vendor CI4
 RUN composer install --no-dev --optimize-autoloader --no-interaction
 
-# Pastikan izin tulis folder writable
-RUN mkdir -p writable/cache writable/logs writable/session writable/uploads \
+# Buat semua folder writable (termasuk debugbar) dan beri izin tulis penuh
+RUN mkdir -p writable/cache writable/debugbar writable/logs writable/session writable/uploads \
     && chmod -R 777 writable
 
-# Jalankan server PHP langsung di folder public pada port Hostless
-CMD ["sh", "-c", "php -S 0.0.0.0:${PORT:-8000} -t public"]
+# Jalankan server PHP dengan router script public/index.php agar routing API terbaca
+CMD ["sh", "-c", "php -S 0.0.0.0:${PORT:-8000} -t public public/index.php"]
