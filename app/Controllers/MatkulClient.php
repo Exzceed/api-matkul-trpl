@@ -6,48 +6,86 @@ use App\Models\MataKuliahModel;
 
 class MatkulClient extends BaseController
 {
-    private $validApiToken = 'SIAKAD-TRPL-2026';
+    private \$validApiToken = 'SIAKAD-TRPL-2026';
 
     public function index()
     {
-        $model = new MataKuliahModel();
-        $data['matkul'] = $model
+        \$model = new MataKuliahModel();
+        $data['matkul'] =$model
             ->orderBy('semester', 'ASC')
             ->orderBy('kode_matkul', 'ASC')
             ->findAll();
 
-        $data['apiToken'] = $this->validApiToken;
-        return view('matkul_view', $data);
+        $data['apiToken'] =$this->validApiToken;
+        return view('matkul_view', \$data);
     }
 
     public function simpan()
     {
-        $tokenInput = trim((string) $this->request->getPost('api_token'));
+        $tokenInput = trim((string)$this->request->getPost('api_token'));
 
-        if ($tokenInput !== $this->validApiToken) {
+        if ($tokenInput !==$this->validApiToken) {
             return redirect()->to('/matkul-web')->with('gagal', 'Autentikasi Gagal: API Token tidak valid!');
         }
 
-        $rules = [
+        \$rules = [
             'kode_matkul' => 'required|max_length[20]|is_unique[mata_kuliah.kode_matkul]',
             'nama_matkul' => 'required|min_length[3]|max_length[150]',
             'semester'    => 'required|in_list[1,3,5,7]'
         ];
 
         if (!$this->validate($rules)) {
-            $errors = implode(', ', $this->validator->getErrors());
-            return redirect()->to('/matkul-web')->with('gagal', $errors);
+            $errors = implode(', ',$this->validator->getErrors());
+            return redirect()->to('/matkul-web')->with('gagal', \$errors);
         }
 
-       $model = new MataKuliahModel();
-        $model->insert([
-            'kode_matkul'    => strtoupper(trim($this->request->getPost('kode_matkul'))),
-            'nama_matkul'    => trim($this->request->getPost('nama_matkul')),
-            'sks'            => (int) $this->request->getPost('sks'),
-            'semester'       => (int) $this->request->getPost('semester'),
+        $model = new MataKuliahModel();$model->insert([
+            'kode_matkul'    => strtoupper(trim(\$this->request->getPost('kode_matkul'))),
+            'nama_matkul'    => trim(\$this->request->getPost('nama_matkul')),
+            'sks'            => (int) \$this->request->getPost('sks'),
+            'semester'       => (int) \$this->request->getPost('semester'),
             'tahun_akademik' => '2026/2027',
         ]);
 
         return redirect()->to('/matkul-web')->with('sukses', 'Mata kuliah baru berhasil disimpan ke database dan API publik!');
+    }
+
+    // Proxy Server-Side untuk menembus blokir CORS lintas kelompok
+    public function proxyApi()
+    {
+        $url = trim((string)$this->request->getGet('url'));
+        if (!$url \vert{}\vert{} !filter_var($url, FILTER_VALIDATE_URL)) {
+            return \$this->response->setStatusCode(400)->setJSON(['status' => false, 'error' => 'URL tidak valid']);
+        }
+
+        $ch = curl_init($url);
+        curl_setopt_array(\$ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_TIMEOUT        => 12,
+            CURLOPT_SSL_VERIFYPEER => false,
+            CURLOPT_SSL_VERIFYHOST => false,
+            CURLOPT_HTTPHEADER     => [
+                'Accept: application/json',
+                'User-Agent: Portal-API-TRPL-Klp3/1.0'
+            ]
+        ]);
+
+        $body = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlErr = curl_error($ch);
+        curl_close(\$ch);
+
+        if (\$body === false || $httpCode >= 400 \vert{}\vert{}$httpCode === 0) {
+            return $this->response->setStatusCode($httpCode ?: 502)->setJSON([
+                'status' => false,
+                'error'  => \$curlErr ?: "HTTP Status $httpCode dari$url"
+            ]);
+        }
+
+        return \$this->response
+            ->setStatusCode(200)
+            ->setHeader('Content-Type', 'application/json')
+            ->setBody(\$body);
     }
 }

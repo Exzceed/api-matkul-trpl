@@ -83,7 +83,7 @@
             font-size: 1.3rem;
         }
 
-        /* Menu Tab Horizontal Scrollable (Bisa digeser mulus di HP & Desktop) */
+        /* Menu Tab Horizontal Scrollable */
         .nav-scroll-wrapper {
             width: 100%;
             overflow-x: auto;
@@ -244,7 +244,7 @@
         </div>
     <?php endif; ?>
 
-    <!-- STAT CARDS (TINGGI SERAGAM DI SEMUA DEVICE) -->
+    <!-- STAT CARDS -->
     <div class="row g-2 g-md-3 mb-4 fade-up">
         <div class="col-6 col-md-3">
             <div class="stat-card d-flex align-items-center gap-3">
@@ -292,7 +292,7 @@
         </div>
     </div>
 
-    <!-- MENU TAB NAVIGASI (BISA DIGESER KE SAMPING DI HP & DESKTOP) -->
+    <!-- MENU TAB NAVIGASI -->
     <div class="nav-scroll-wrapper bg-white p-2 rounded-4 shadow-sm mb-4" id="tab-scroller">
         <ul class="nav nav-pills gap-2 mb-0" id="mainTab" role="tablist">
             <li class="nav-item" role="presentation">
@@ -416,7 +416,7 @@
                 <div class="card-header bg-white border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <div>
                         <span class="fw-bold text-dark"><i class="bi bi-calendar2-week text-primary me-1"></i> Jadwal Perkuliahan TRPL (Live Real-Time Sync)</span>
-                        <div class="small text-muted">Sumber: <code id="label-url-jadwal">https://api.jsdwaltrpl.my.id/api/v1/jadwal</code></div>
+                        <div class="small text-muted">Sumber: <code id="label-url-jadwal">https://api.jadwaltrpl.my.id/api/v1/jadwal</code></div>
                     </div>
                     <div class="d-flex flex-wrap gap-2 filter-controls">
                         <input type="text" id="cari-jadwal" class="form-control form-control-sm" style="width: 210px;" placeholder="Cari matkul / kelas / hari..." onkeyup="filterJadwal()">
@@ -600,25 +600,25 @@
                             <tr>
                                 <td><span class="badge bg-success">GET</span></td>
                                 <td>Semua Data Mata Kuliah</td>
-                                <td><code id="ep-1">http://siakad-matkul.rf.gd/api/matkul</code></td>
+                                <td><code id="ep-1"><?= base_url('api/matkul') ?></code></td>
                                 <td><button class="btn btn-sm btn-outline-primary" onclick="copyText('ep-1', this)">Copy</button></td>
                             </tr>
                             <tr>
                                 <td><span class="badge bg-success">GET</span></td>
                                 <td>Filter per Semester (1, 3, 5, 7)</td>
-                                <td><code id="ep-2">http://siakad-matkul.rf.gd/api/matkul/semester/3</code></td>
+                                <td><code id="ep-2"><?= base_url('api/matkul/semester/3') ?></code></td>
                                 <td><button class="btn btn-sm btn-outline-primary" onclick="copyText('ep-2', this)">Copy</button></td>
                             </tr>
                             <tr>
                                 <td><span class="badge bg-warning text-dark">POST</span></td>
                                 <td>Tambah Data (Header: <code>Authorization: Bearer SIAKAD-TRPL-2026</code>)</td>
-                                <td><code id="ep-3">http://siakad-matkul.rf.gd/api/matkul</code></td>
+                                <td><code id="ep-3"><?= base_url('api/matkul') ?></code></td>
                                 <td><button class="btn btn-sm btn-outline-primary" onclick="copyText('ep-3', this)">Copy</button></td>
                             </tr>
                             <tr>
                                 <td><span class="badge bg-danger">DELETE</span></td>
                                 <td>Hapus Data Mata Kuliah Berdasarkan Kode</td>
-                                <td><code id="ep-4">http://siakad-matkul.rf.gd/api/matkul/TRPL709</code></td>
+                                <td><code id="ep-4"><?= base_url('api/matkul/TRPL709') ?></code></td>
                                 <td><button class="btn btn-sm btn-outline-primary" onclick="copyText('ep-4', this)">Copy</button></td>
                             </tr>
                         </tbody>
@@ -633,41 +633,32 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 const API_MATKUL_LOKAL = '<?= base_url('api/matkul') ?>';
+const PROXY_LOKAL_URL  = '<?= base_url('matkul-web/proxy') ?>';
 const API_DOSEN_URL    = 'https://api-data-dosen-trpl-kelompok-4.hostless.app/api/dosen';
 
 const KANDIDAT_JADWAL_URLS = [
-    'https://api.jsdwaltrpl.my.id/api/v1/jadwal',
-    'https://api.jsdwaltrpl.my.id/api/v1/jadwal?per_page=500',
-    'https://api.jsdwaltrpl.my.id/api/v1/jadwals',
-    'https://api.jsdwaltrpl.my.id/api/v1'
+    'https://api.jadwaltrpl.my.id/api/v1/jadwal',
+    'https://api.jadwaltrpl.my.id/api/v1/jadwal?per_page=500',
+    'https://api.jadwaltrpl.my.id/api/v1/jadwals',
+    'https://api.jadwaltrpl.my.id/api/v1',
+    'https://api.jsdwaltrpl.my.id/api/v1/jadwal'
 ];
 
-// Fetch Pintar Multi-Bridge (Anti-Cache & Tembus CORS Lintas Domain)
+// Fetch Pintar Menggunakan Server-Side Proxy CI4 Sendiri (Bebas CORS 100%)
 async function smartFetchJson(targetUrl, options = {}) {
-    try {
-        const res = await fetch(targetUrl, { ...options, cache: 'no-store' });
-        if (res.ok) return await res.json();
-    } catch (e) {}
-
-    if (!options.method || options.method === 'GET') {
-        const bridges = [
-            `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`,
-            `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`,
-            `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
-        ];
-
-        for (const bridgeUrl of bridges) {
-            try {
-                const resProxy = await fetch(bridgeUrl, { cache: 'no-store' });
-                if (resProxy.ok) {
-                    const text = await resProxy.text();
-                    return JSON.parse(text);
-                }
-            } catch (err) {}
-        }
+    if ((!options.method || options.method === 'GET') && !targetUrl.includes(window.location.hostname)) {
+        try {
+            const resLocalProxy = await fetch(`${PROXY_LOKAL_URL}?url=${encodeURIComponent(targetUrl)}`, { cache: 'no-store' });
+            if (resLocalProxy.ok) {
+                return await resLocalProxy.json();
+            }
+        } catch (err) {}
     }
 
-    throw new Error('Gagal terhubung ke server tujuan.');
+    const res = await fetch(targetUrl, { ...options, cache: 'no-store' });
+    if (res.ok) return await res.json();
+
+    throw new Error(`HTTP ${res.status} dari server tujuan.`);
 }
 
 function ekstrakArrayData(json) {
@@ -718,8 +709,8 @@ async function muatApiDosen(manual = false) {
         }).join('');
         filterDosen();
     } catch (e) {
-        pill.innerHTML = `<i class="bi bi-wifi-off text-warning"></i> API Dosen: Mode Cadangan (32)`;
-        stat.textContent = '32';
+        pill.innerHTML = `<i class="bi bi-wifi-off text-warning"></i> API Dosen: Offline / Cek Server`;
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center text-danger py-4">Server API Dosen Kelompok 4 sedang tidak merespons.</td></tr>`;
     }
 }
 
@@ -758,7 +749,7 @@ async function muatApiJadwal(manual = false) {
     }
 
     if (pill) pill.innerHTML = `<i class="bi bi-exclamation-circle text-warning"></i> API Jadwal: Cek Endpoint`;
-    if (tbody) tbody.innerHTML = `<tr><td class="text-center text-danger py-4">Tidak dapat mengambil data dari <code>https://api.jsdwaltrpl.my.id/api/v1</code>.</td></tr>`;
+    if (tbody) tbody.innerHTML = `<tr><td class="text-center text-danger py-4">Tidak dapat mengambil data dari <code>https://api.jadwaltrpl.my.id/api/v1/jadwal</code> (server jadwal belum aktif / endpoint berbeda).</td></tr>`;
 }
 
 // 3. DINAMIS GET API KELOMPOK LAIN
@@ -872,7 +863,7 @@ async function kirimPostmanRequest() {
     const t0 = performance.now();
     try {
         let data;
-        if (method === 'GET' && !url.includes('siakad-matkul.rf.gd')) {
+        if (method === 'GET' && !url.includes(window.location.hostname)) {
             data = await smartFetchJson(url, opts);
         } else {
             const res = await fetch(url, opts);

@@ -6,12 +6,12 @@ use CodeIgniter\Config\Services;
 use CodeIgniter\Router\RouteCollection;
 
 /**
- * @var RouteCollection $routes
+ * @var RouteCollection \$routes
  */
-$routes = Services::routes();
+\$routes = Services::routes();
 
 // Tangani preflight CORS browser agar kelompok lain bebas akses
-$routes->options('api/(:any)', static function () {
+\$routes->options('api/(:any)', static function () {
     return response()
         ->setHeader('Access-Control-Allow-Origin', '*')
         ->setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
@@ -20,14 +20,10 @@ $routes->options('api/(:any)', static function () {
 });
 
 $routes->group('api', function ($routes) {
-    $routes->get('matkul', '\App\Controllers\Api\MataKuliah::index');
-    $routes->get('matkul/semester/(:num)', '\App\Controllers\Api\MataKuliah::semester/$1');
-    $routes->get('matkul/detail/(:segment)', '\App\Controllers\Api\MataKuliah::detail/$1');
-    $routes->post('matkul', '\App\Controllers\Api\MataKuliah::create');
-    $routes->put('matkul/(:segment)', '\App\Controllers\Api\MataKuliah::update/$1');
-    $routes->delete('matkul/(:segment)', '\App\Controllers\Api\MataKuliah::delete/$1');
+    $routes->get('matkul', '\App\Controllers\Api\MataKuliah::index');$routes->get('matkul/semester/(:num)', '\App\Controllers\Api\MataKuliah::semester/$1');$routes->get('matkul/detail/(:segment)', '\App\Controllers\Api\MataKuliah::detail/\$1');
+    $routes->post('matkul', '\App\Controllers\Api\MataKuliah::create');$routes->put('matkul/(:segment)', '\App\Controllers\Api\MataKuliah::update/$1');$routes->delete('matkul/(:segment)', '\App\Controllers\Api\MataKuliah::delete/\$1');
 });
 
-$routes->get('/', '\App\Controllers\MatkulClient::index');
-$routes->get('matkul-web', '\App\Controllers\MatkulClient::index');
-$routes->post('matkul-web/simpan', '\App\Controllers\MatkulClient::simpan');
+// Halaman Web Portal TRPL & Proxy Anti-CORS
+$routes->get('/', '\App\Controllers\MatkulClient::index');$routes->get('matkul-web', '\App\Controllers\MatkulClient::index');
+$routes->post('matkul-web/simpan', '\App\Controllers\MatkulClient::simpan');$routes->get('matkul-web/proxy', '\App\Controllers\MatkulClient::proxyApi');

@@ -1,4 +1,6 @@
 /vendor/
 .env
 /writable/session/*
+!/writable/session/.gitkeep
 /writable/logs/*
+!/writable/logs/.gitkeep
