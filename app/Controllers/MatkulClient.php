@@ -54,7 +54,7 @@ class MatkulClient extends BaseController
     public function proxyApi()
     {
         $url = trim((string)$this->request->getGet('url'));
-        if (!$url \vert{}\vert{} !filter_var($url, FILTER_VALIDATE_URL)) {
+        if (!$url || !filter_var($url, FILTER_VALIDATE_URL)) {
             return $this->response->setStatusCode(400)->setJSON(['status' => false, 'error' => 'URL tidak valid']);
         }
 
@@ -76,7 +76,7 @@ class MatkulClient extends BaseController
         $curlErr = curl_error($ch);
         curl_close($ch);
 
-        if ($body === false || $httpCode >= 400 \vert{}\vert{}$httpCode === 0) {
+        if ($body === false || $httpCode >= 400 ||$httpCode === 0) {
             return $this->response->setStatusCode($httpCode ?: 502)->setJSON([
                 'status' => false,
                 'error'  => $curlErr ?: "HTTP Status $httpCode dari$url"
