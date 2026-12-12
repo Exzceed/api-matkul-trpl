@@ -51,11 +51,23 @@ class MatkulClient extends BaseController
     }
 
     // Proxy Server-Side untuk menembus blokir CORS lintas kelompok
+// Proxy Server-Side dengan dukungan Bearer Token & Anti-CORS
     public function proxyApi()
     {
-        $url = trim((string)$this->request->getGet('url'));
+        $url   = trim((string) $this->request->getGet('url'));
+        $token = trim((string) $this->request->getGet('token'));
+
         if (!$url || !filter_var($url, FILTER_VALIDATE_URL)) {
             return $this->response->setStatusCode(400)->setJSON(['status' => false, 'error' => 'URL tidak valid']);
+        }
+
+        $headers = [
+            'Accept: application/json',
+            'User-Agent: Portal-API-TRPL-Klp3/1.0'
+        ];
+
+        if ($token !== '') {
+            $headers[] = 'Authorization: Bearer ' . $token;
         }
 
         $ch = curl_init($url);
@@ -65,21 +77,18 @@ class MatkulClient extends BaseController
             CURLOPT_TIMEOUT        => 12,
             CURLOPT_SSL_VERIFYPEER => false,
             CURLOPT_SSL_VERIFYHOST => false,
-            CURLOPT_HTTPHEADER     => [
-                'Accept: application/json',
-                'User-Agent: Portal-API-TRPL-Klp3/1.0'
-            ]
+            CURLOPT_HTTPHEADER     => $headers
         ]);
 
-        $body = curl_exec($ch);
+        $body     = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $curlErr = curl_error($ch);
+        $curlErr  = curl_error($ch);
         curl_close($ch);
 
-        if ($body === false || $httpCode >= 400 ||$httpCode === 0) {
+        if ($body === false || $httpCode >= 400 || $httpCode === 0) {
             return $this->response->setStatusCode($httpCode ?: 502)->setJSON([
                 'status' => false,
-                'error'  => $curlErr ?: "HTTP Status $httpCode dari$url"
+                'error'  => $curlErr ?: "HTTP Status $httpCode dari $url"
             ]);
         }
 

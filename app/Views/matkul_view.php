@@ -635,6 +635,8 @@
 const API_MATKUL_LOKAL = '<?= base_url('api/matkul') ?>';
 const PROXY_LOKAL_URL  = '<?= base_url('matkul-web/proxy') ?>';
 const API_DOSEN_URL    = 'https://api-data-dosen-trpl-kelompok-4.hostless.app/api/dosen';
+const API_DOSEN_TOKEN  = '5274646091cd28c8be0662269e2b475760fcee1187dc16c352d49993a66028a5';
+const API_MATKUL_TOKEN = '<?= esc($apiToken) ?>';
 
 const KANDIDAT_JADWAL_URLS = [
     'https://api.jadwaltrpl.my.id/api/v1/jadwal',
@@ -644,11 +646,15 @@ const KANDIDAT_JADWAL_URLS = [
     'https://api.jsdwaltrpl.my.id/api/v1/jadwal'
 ];
 
-// Fetch Pintar Menggunakan Server-Side Proxy CI4 Sendiri (Bebas CORS 100%)
-async function smartFetchJson(targetUrl, options = {}) {
+// Fetch Pintar Menggunakan Server-Side Proxy CI4 Sendiri (Bebas CORS + Bearer Token)
+async function smartFetchJson(targetUrl, options = {}, bearerToken = '') {
     if ((!options.method || options.method === 'GET') && !targetUrl.includes(window.location.hostname)) {
         try {
-            const resLocalProxy = await fetch(`${PROXY_LOKAL_URL}?url=${encodeURIComponent(targetUrl)}`, { cache: 'no-store' });
+            let proxyEndpoint = `${PROXY_LOKAL_URL}?url=${encodeURIComponent(targetUrl)}`;
+            if (bearerToken) {
+                proxyEndpoint += `&token=${encodeURIComponent(bearerToken)}`;
+            }
+            const resLocalProxy = await fetch(proxyEndpoint, { cache: 'no-store' });
             if (resLocalProxy.ok) {
                 return await resLocalProxy.json();
             }
@@ -670,7 +676,7 @@ function ekstrakArrayData(json) {
     return null;
 }
 
-// 1. REAL-TIME GET DATA DOSEN KELOMPOK 4
+// 1. REAL-TIME GET DATA DOSEN KELOMPOK 4 (DENGAN BEARER TOKEN)
 async function muatApiDosen(manual = false) {
     const pill  = document.getElementById('pill-dosen');
     const stat  = document.getElementById('stat-dosen');
@@ -679,7 +685,7 @@ async function muatApiDosen(manual = false) {
     if (manual) pill.innerHTML = `<i class="bi bi-hourglass-split"></i> Menyinkronkan Dosen...`;
 
     try {
-        const json = await smartFetchJson(API_DOSEN_URL);
+        const json = await smartFetchJson(API_DOSEN_URL, {}, API_DOSEN_TOKEN);
         const list = ekstrakArrayData(json) || [];
 
         pill.innerHTML   = `<i class="bi bi-broadcast text-info"></i> Live API Dosen: ${list.length} Dosen`;
@@ -709,8 +715,8 @@ async function muatApiDosen(manual = false) {
         }).join('');
         filterDosen();
     } catch (e) {
-        pill.innerHTML = `<i class="bi bi-wifi-off text-warning"></i> API Dosen: Offline / Cek Server`;
-        tbody.innerHTML = `<tr><td colspan="4" class="text-center text-danger py-4">Server API Dosen Kelompok 4 sedang tidak merespons.</td></tr>`;
+        pill.innerHTML = `<i class="bi bi-wifi-off text-warning"></i> API Dosen: Offline / Cek Token`;
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center text-danger py-4">Gagal mengambil data dari API Dosen Kelompok 4.</td></tr>`;
     }
 }
 
@@ -764,7 +770,8 @@ async function tarikDataKelompokLain() {
     badge.textContent = 'Mengambil data GET...';
 
     try {
-        const json = await smartFetchJson(url);
+        const tokenOtomatis = url.includes('kelompok-4') ? API_DOSEN_TOKEN : '';
+        const json = await smartFetchJson(url, {}, tokenOtomatis);
         const list = ekstrakArrayData(json) || [];
 
         badge.className   = 'badge bg-success';
@@ -822,12 +829,15 @@ function filterJadwal() {
 function togglePostmanBody() {
     const method = document.getElementById('postman-method').value;
     document.getElementById('postman-body-box').classList.toggle('d-none', method !== 'POST');
-    document.getElementById('postman-auth-box').classList.toggle('d-none', method !== 'POST');
+    document.getElementById('postman-auth-box').classList.remove('d-none');
 }
 
 function setPresetUrl(method, url) {
     document.getElementById('postman-method').value = method;
     document.getElementById('postman-url').value    = url;
+    document.getElementById('postman-auth').value   = url.includes('kelompok-4')
+        ? `Bearer ${API_DOSEN_TOKEN}`
+        : `Bearer ${API_MATKUL_TOKEN}`;
     togglePostmanBody();
     kirimPostmanRequest();
 }
@@ -835,6 +845,7 @@ function setPresetUrl(method, url) {
 function setPresetPost() {
     document.getElementById('postman-method').value = 'POST';
     document.getElementById('postman-url').value    = API_MATKUL_LOKAL;
+    document.getElementById('postman-auth').value   = `Bearer ${API_MATKUL_TOKEN}`;
     togglePostmanBody();
 }
 
@@ -864,7 +875,8 @@ async function kirimPostmanRequest() {
     try {
         let data;
         if (method === 'GET' && !url.includes(window.location.hostname)) {
-            data = await smartFetchJson(url, opts);
+            const rawToken = auth.replace(/^Bearer\s+/i, '').trim();
+            data = await smartFetchJson(url, opts, rawToken);
         } else {
             const res = await fetch(url, opts);
             data = await res.json();
@@ -923,6 +935,9 @@ function syncSemuaApi() {
     muatApiDosen(true);
     muatApiJadwal(true);
 }
+
+// Tampilkan kotak Authorization sejak awal agar siap uji GET/POST/DELETE ber-token
+togglePostmanBody();
 
 // Jalankan pertama kali & Auto-Sync setiap 10 detik
 muatApiDosen();

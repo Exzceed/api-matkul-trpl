@@ -19,7 +19,8 @@ $routes->options('api/(:any)', static function () {
         ->setStatusCode(200);
 });
 
-$routes->group('api', function ($routes) {
+// Grup Endpoint API Mata Kuliah (Dilindungi Bearer Token)
+$routes->group('api', ['filter' => 'apiauth'], function ($routes) {
     $routes->get('matkul', '\App\Controllers\Api\MataKuliah::index');
     $routes->get('matkul/semester/(:num)', '\App\Controllers\Api\MataKuliah::semester/$1');
     $routes->get('matkul/detail/(:segment)', '\App\Controllers\Api\MataKuliah::detail/$1');
